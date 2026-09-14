@@ -31,7 +31,8 @@ public class PlanetMapper {
 
                 planet.getUranium() != null
                         ? planet.getUranium().getAmount()
-                        : 0
+                        : 0,
+                planet.getVisitStatus().toString()
         );
     }
 }

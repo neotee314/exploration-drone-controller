@@ -10,6 +10,7 @@ public record PlanetResponseDto(
         UUID southId,
         UUID westId,
         String planetType,
-        int uranium
+        int uranium,
+        String visitedStatus
 ) {
 }

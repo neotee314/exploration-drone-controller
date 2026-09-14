@@ -24,7 +24,7 @@ import static com.neotee.exploration_drone_controller.domainprimitives.Transport
 
 public class ExplorationDrone extends AggregateRoot<ExplorationDroneId> {
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Planet planet;
 
     @Getter
@@ -70,6 +70,7 @@ public class ExplorationDrone extends AggregateRoot<ExplorationDroneId> {
 
         this.planet = targetPlanet;
         targetPlanet.markPlanetVisited();
+        targetPlanet.changePlanetTypeTo(PlanetType.REGULAR);
 
         if (!targetPlanet.isOrigin()) {
             targetPlanet.markPlanetRegular();
