@@ -65,4 +65,10 @@ public class HyperspaceEnergyTunnelController {
                 PlanetId.of(dto.exitPlanetId()));
         return ResponseEntity.ok(mapper.toDto(tunnel));
     }
+    @Operation(summary = "Delete all hyperspace energy tunnels")
+    @DeleteMapping
+    public ResponseEntity<Void> deleteAll() {
+        tunnelService.deleteAll();
+        return ResponseEntity.noContent().build();
+    }
 }

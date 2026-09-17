@@ -195,9 +195,6 @@ public class ExplorationDrone extends AggregateRoot<ExplorationDroneId> {
         return Objects.hashCode(id);
     }
 
-    public Boolean isPlanetIdEquals(PlanetId planetId) {
-        return this.planet.getId() == planetId;
-    }
 
     public PlanetId getPlanetId() {
         return this.planet.getId();

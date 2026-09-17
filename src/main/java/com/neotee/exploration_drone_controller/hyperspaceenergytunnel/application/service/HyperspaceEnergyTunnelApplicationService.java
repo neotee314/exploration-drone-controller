@@ -55,4 +55,8 @@ public class HyperspaceEnergyTunnelApplicationService {
         return tunnelRepository.findById(tunnelId)
                 .orElseThrow(() -> new DomainValidationException("Tunnel", "Tunnel does not exist"));
     }
+
+    public void deleteAll() {
+        tunnelRepository.deleteAll();
+    }
 }

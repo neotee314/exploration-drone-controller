@@ -8,5 +8,7 @@ public record ExplorationDroneResponseDTO(
         String name,
         UUID id,
         UUID planetId,
+        Integer load,
+        Integer maxLoad,
         List<CommandResponseDto> commandHistory) {
 }

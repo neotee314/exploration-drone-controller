@@ -16,6 +16,8 @@ public class ExplorationDroneMapper {
                 drone.getName(),
                 drone.getId().getId(),
                 drone.getPlanet().getId().getId(),
+                drone.getLoad().getUranium().getAmount(),
+                drone.getLoad().getCapacity(),
                 drone.getCommandHistory().stream().map(commandMapper::toDTO).toList());
     }
 }
