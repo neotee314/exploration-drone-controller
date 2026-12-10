@@ -8,12 +8,10 @@ import com.neotee.exploration_drone_controller.planet.application.dto.PlanetResp
 import com.neotee.exploration_drone_controller.planet.application.dto.UraniumRequestDto;
 import com.neotee.exploration_drone_controller.planet.application.mapper.PlanetMapper;
 import com.neotee.exploration_drone_controller.planet.application.service.MapGeneratorService;
-import com.neotee.exploration_drone_controller.planet.application.service.MapVisualizationService;
 import com.neotee.exploration_drone_controller.planet.application.service.PlanetApplicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -29,7 +27,6 @@ public class PlanetController {
     private final PlanetApplicationService planetApplicationService;
     private final PlanetMapper planetMapper;
     private final MapGeneratorService mapGeneratorService;
-    private final MapVisualizationService mapVisualizationService;
 
 
     @Operation(summary = "Create a new planet")
@@ -47,11 +44,6 @@ public class PlanetController {
         return ResponseEntity.ok(planetMapper.toDto(spaceStation));
     }
 
-    @GetMapping(value = "/map", produces = MediaType.TEXT_HTML_VALUE)
-    public ResponseEntity<String> getMap() {
-        var html = mapVisualizationService.generateMapHtml();
-        return ResponseEntity.ok(html);
-    }
 
     @Operation(summary = "Add a neighbour to a planet in a given direction")
     @PostMapping("/{planetId}/neighbours")

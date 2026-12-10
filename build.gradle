@@ -58,7 +58,7 @@ dependencies {
 
 	// Other libraries
 	testImplementation 'com.github.divekit:divekit-test-library:e90e4e7'
-	implementation 'guru.nidi:code-assert:0.9.15'
+	testImplementation 'guru.nidi:code-assert:0.9.15'
 	implementation 'net.datafaker:datafaker:2.4.2'
 
 	// OpenAPI
