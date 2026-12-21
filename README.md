@@ -1,98 +1,82 @@
 # Space Exploration Drone Control System
 
-The **High Command Control of the Universe and Planets (HICCUP)** uses this Spring Boot application to manage exploration drones, planets, uranium mining, and one-way hyperspace energy tunnels.
-
-The project follows Clean Code, SOLID, and Domain-Driven Design principles. External certification contracts are isolated from the domain through an anti-corruption layer.
+This Spring Boot service provides a REST API for exploring a connected planetary map with autonomous drones. It supports uranium mining and one-way hyperspace energy tunnels, and persists application data in PostgreSQL.
 
 ![Overall IT landscape](images/Overall-IT-Landscape.png)
 
 ## Features
 
-- Create and generate connected planetary maps.
-- Spawn, move, command, and delete exploration drones.
-- Mine uranium while enforcing drone capacity and mining fairness.
+- Create planets and generate connected maps with a space station.
+- Spawn drones at a space station, explore, move, return home, and travel through tunnels.
+- Mine and carry uranium, with capacity limits and mining priority based on the drones' current loads.
 - Install, relocate, list, and shut down one-way hyperspace energy tunnels.
-- Track every command sent to a drone, including failed commands.
-- Expose REST endpoints with OpenAPI documentation.
-- Persist application data in PostgreSQL.
+- Review and clear each drone's command history.
+- Explore the REST API through generated OpenAPI documentation and Swagger UI.
 
-## Domain model
+## Domain rules
 
-| Entity | Description |
-| --- | --- |
-| `Planet` | A regular planet or space station that can contain drones, uranium, neighbours, and tunnel endpoints. |
-| `ExplorationDrone` | An autonomous drone that can explore, move, mine, transport, and keep command history. |
-| `HyperspaceEnergyTunnel` | A unidirectional connection that transports drones instantly between two different planets. |
+- Drones move north, south, east, or west only when a neighbouring planet exists in that direction.
+- A newly created drone has a uranium capacity of 20 units; its load cannot exceed that capacity.
+- On a planet, the drone with the lowest uranium load has priority to mine.
+- A planet can be the entry point of at most one tunnel. Tunnel entry and exit planets must be different.
+- Tunnels are directional: a drone can use a tunnel from its entry planet to its exit planet.
 
-### Core rules
+## Technology
 
-- Drones move north, south, east, or west only when a valid neighbouring planet exists.
-- A drone cannot exceed its uranium capacity.
-- The drone with the lowest uranium load has priority when mining.
-- Each entry planet can have at most one hyperspace tunnel.
-- Tunnel entry and exit planets must be different.
-- Drone names are unique for ASPCR compliance.
-
-## Technology stack
-
-- Java 26
-- Spring Boot 4.1.1
-- Spring Web, Validation, Actuator, and Data JPA
+- Java 25 toolchain
+- Spring Boot 4.1.1 (Web, Validation, Actuator, and Data JPA)
 - PostgreSQL 16
 - Gradle 9.4.1 via the Gradle wrapper
-- JUnit 5 and Testcontainers
-- OpenAPI 3 / Swagger UI
+- JUnit and Testcontainers
+- Springdoc OpenAPI / Swagger UI
 
 ## Prerequisites
 
-- JDK 26
-- Docker Desktop (required for PostgreSQL and integration tests)
+- JDK 25
+- Docker (for the local PostgreSQL container and Testcontainers-based tests)
 
 Check the installed Java version:
 
-```bash
+```text
 java -version
 ```
 
 ## Run locally
 
-Start PostgreSQL with Docker Compose:
+Start PostgreSQL 16. The named volume preserves its data when the container stops:
 
-```bash
-docker compose up -d
+```text
+docker run --name exploration-drone-db -e POSTGRES_DB=exploration_drone_db -e POSTGRES_USER=hiccup -e POSTGRES_PASSWORD=hiccup123 -p 5432:5432 -v exploration_drone_postgres_data:/var/lib/postgresql/data -d postgres:16-alpine
 ```
 
-Start the Spring Boot application:
+Start the application from the project root:
 
 ```bash
 # macOS/Linux
 ./gradlew bootRun
 
-# Windows
+# Windows PowerShell
 .\gradlew.bat bootRun
 ```
 
-The API is available at `http://localhost:8080`.
+The API is available at `http://localhost:8080`. The default database connection and credentials are configured in `src/main/resources/application.yml` for local development; override the Spring datasource settings for other environments. Do not use the example credentials in production.
 
-Stop PostgreSQL when finished:
+Stop and restart the database container with `docker stop exploration-drone-db` and `docker start exploration-drone-db`.
 
-```bash
-docker compose down
+### Build and run the Docker image
+
+Build the image:
+
+```text
+docker build -t exploration-drone-controller .
 ```
 
-The database uses the following local development configuration:
+To run the application in Docker with PostgreSQL, place both containers on the same Docker network and point the application at the database container by name. For example, with the database container above:
 
-| Setting | Value |
-| --- | --- |
-| Database | `exploration_drone_db` |
-| Username | `hiccup` |
-| Password | `hiccup123` |
-| Host port | `5432` |
-
-PostgreSQL data is stored in the `postgres_data` Docker volume. Remove the volume only when a clean database is required:
-
-```bash
-docker compose down -v
+```text
+docker network create exploration-drone-network
+docker network connect exploration-drone-network exploration-drone-db
+docker run --name exploration-drone-app --network exploration-drone-network -p 8080:8080 -e SPRING_DATASOURCE_URL=jdbc:postgresql://exploration-drone-db:5432/exploration_drone_db -e SPRING_DATASOURCE_USERNAME=hiccup -e SPRING_DATASOURCE_PASSWORD=hiccup123 exploration-drone-controller
 ```
 
 ## API documentation
@@ -101,7 +85,7 @@ With the application running:
 
 - Swagger UI: [http://localhost:8080/mission-control](http://localhost:8080/mission-control)
 - OpenAPI JSON: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
-- Actuator endpoints: [http://localhost:8080/actuator](http://localhost:8080/actuator)
+- Health check: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
 
 ## REST API overview
 
@@ -113,19 +97,26 @@ All business endpoints use the `/api/v1` prefix.
 | --- | --- | --- |
 | `GET` | `/api/v1/explorationDrones` | List all drones |
 | `POST` | `/api/v1/explorationDrones/spawn` | Spawn a drone at a space station |
-| `GET` | `/api/v1/explorationDrones/{droneId}` | Get a drone |
+| `GET` | `/api/v1/explorationDrones/{droneId}` | Get a drone by ID |
 | `DELETE` | `/api/v1/explorationDrones/{droneId}` | Delete a drone |
 | `POST` | `/api/v1/explorationDrones/{droneId}/commands` | Send a command |
 | `GET` | `/api/v1/explorationDrones/{droneId}/commands` | Get command history |
 | `DELETE` | `/api/v1/explorationDrones/{droneId}/commands` | Clear command history |
 
-Send a command with:
+Send a command as a bare command name; the API associates it with the drone ID in the URL:
+
+```http
+POST /api/v1/explorationDrones/{droneId}/commands
+Content-Type: application/json
+```
 
 ```json
 {
-  "commandString": "[spawn,{uuid}]"
+  "commandString": "north"
 }
 ```
+
+Supported command names are `north`, `south`, `east`, `west`, `explore`, `gohome`, `transport`, and `mine`.
 
 ### Planets
 
@@ -134,9 +125,8 @@ Send a command with:
 | `GET` | `/api/v1/planets` | List all planets |
 | `POST` | `/api/v1/planets` | Create a planet |
 | `POST` | `/api/v1/planets/generate/{planetCount}` | Generate a random map |
-| `GET` | `/api/v1/planets/map` | Get the HTML map visualization |
-| `POST` | `/api/v1/planets/{planetId}/neighbours` | Add a neighbour |
-| `POST` | `/api/v1/planets/{planetId}/uraniums` | Add uranium |
+| `POST` | `/api/v1/planets/{planetId}/neighbours` | Add a neighbour in a direction |
+| `POST` | `/api/v1/planets/{planetId}/uraniums` | Add uranium to a planet |
 | `POST` | `/api/v1/planets/reset` | Reset all planets |
 
 ### Hyperspace energy tunnels
@@ -150,7 +140,7 @@ Send a command with:
 | `DELETE` | `/api/v1/hyperspaceenergytunnels/{tunnelId}/shutdown` | Shut down a tunnel |
 | `DELETE` | `/api/v1/hyperspaceenergytunnels` | Delete all tunnels |
 
-Install or relocate a tunnel with:
+Install or relocate a tunnel with planet IDs from the API:
 
 ```json
 {
@@ -161,17 +151,15 @@ Install or relocate a tunnel with:
 
 ## Development
 
-Run the full test suite:
+Run the test suite (Docker must be running for Testcontainers):
 
 ```bash
 # macOS/Linux
 ./gradlew test
 
-# Windows
+# Windows PowerShell
 .\gradlew.bat test
 ```
-
-Tests use Testcontainers and therefore require Docker to be running.
 
 Build the application:
 
@@ -179,15 +167,17 @@ Build the application:
 # macOS/Linux
 ./gradlew clean build
 
-# Windows
+# Windows PowerShell
 .\gradlew.bat clean build
 ```
+
+The Dockerfile builds the Spring Boot application and packages it as `app.jar`.
 
 ## Architecture
 
 ![System architecture](images/class-diagram.jpg)
 
-The codebase is organized around domain, application, and API layers. The certification interfaces in the `certification` package and their adapters remain outside the core domain model so external requirements can evolve independently.
+The code is organized by feature (`explorationdrone`, `planet`, and `hyperspaceenergytunnel`), with API, application, and domain components. Shared domain primitives, persistence repositories, and certification interfaces support these feature areas.
 
 ## License
 
