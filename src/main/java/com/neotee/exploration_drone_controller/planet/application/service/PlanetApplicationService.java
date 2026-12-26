@@ -6,13 +6,13 @@ import com.neotee.exploration_drone_controller.domainprimitives.PlanetType;
 import com.neotee.exploration_drone_controller.domainprimitives.Uranium;
 import com.neotee.exploration_drone_controller.exceptions.DomainValidationException;
 import com.neotee.exploration_drone_controller.explorationdrone.application.service.SpaceStationFinder;
-import com.neotee.exploration_drone_controller.hyperspaceenergytunnel.application.service.HyperspaceEnergyTunnelDeletionService;
 import com.neotee.exploration_drone_controller.hyperspaceenergytunnel.application.service.PlanetFinderInterface;
 import com.neotee.exploration_drone_controller.planet.domain.model.Planet;
 import com.neotee.exploration_drone_controller.planet.domain.model.SpaceStation;
 import com.neotee.exploration_drone_controller.planet.domain.repository.PlanetRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,14 +20,15 @@ import java.util.List;
 import static com.neotee.exploration_drone_controller.domainprimitives.PlanetType.SPACE_STATION;
 import static com.neotee.exploration_drone_controller.domainprimitives.PlanetType.UNKNOWN;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
-public class PlanetApplicationService implements PlanetFinderInterface, SpaceStationFinder{
+public class PlanetApplicationService implements PlanetFinderInterface, SpaceStationFinder {
 
     private final PlanetRepository planetRepository;
     private final NeighbourSearchService neighbourSearchService;
     private final DroneDeletionService droneDeletionService;
-    private final HyperspaceEnergyTunnelDeletionService hyperspaceEnergyTunnelDeletionService;
+    private final HyperspaceEnergyTunnelDeletionServiceInterface hyperspaceEnergyTunnelDeletionService;
 
     public Planet createPlanet() {
         var planet = Planet.create();
@@ -71,26 +72,30 @@ public class PlanetApplicationService implements PlanetFinderInterface, SpaceSta
     @Transactional
     public Planet resetAll() {
 
-        var spaceStation = planetRepository
-                .findFirstByPlanetType(SPACE_STATION)
-                .orElse(null);
-
         var planets = planetRepository.findAll();
 
-        planets.forEach(hyperspaceEnergyTunnelDeletionService::deleteByPlanet);
-        planets.forEach(droneDeletionService::deleteByPlanet);
+        var foundSpaceStation = planets.stream()
+                .filter(p -> p.getPlanetType() == SPACE_STATION)
+                .findFirst()
+                .orElse(null);
 
-        if (spaceStation == null) {
-            planetRepository.deleteAll();
+        hyperspaceEnergyTunnelDeletionService.deleteAll();
+        droneDeletionService.deleteAll();
 
-            var newSpaceStation = SpaceStation.create();
-            return planetRepository.save(newSpaceStation);
+        if (foundSpaceStation != null) {
+            planetRepository.deleteAll(
+                    planets.stream()
+                            .filter(p -> p.getPlanetType() != SPACE_STATION)
+                            .toList()
+            );
+
+            return foundSpaceStation;
         }
 
-        spaceStation.removeNeighbours();
-        planetRepository.deleteByPlanetTypeNot(SPACE_STATION);
+        planetRepository.deleteAll();
 
-        return spaceStation;
+        var spaceStation = SpaceStation.create();
+        return planetRepository.save(spaceStation);
     }
 
     public void addToUranium(PlanetId planetId, Uranium uranium) {

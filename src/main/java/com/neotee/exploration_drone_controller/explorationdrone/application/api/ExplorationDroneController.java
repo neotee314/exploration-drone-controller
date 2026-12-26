@@ -33,7 +33,7 @@ public class ExplorationDroneController {
     }
 
     @Operation(summary = "Spawn a new exploration drone on space station")
-    @PostMapping("/spawn")
+    @PostMapping
     public ResponseEntity<ExplorationDroneResponseDTO> spawnDrone() {
         var drone = explorationDroneApplicationService.spawn();
         return ResponseEntity.ok(explorationDroneMapper.toDto(drone));

@@ -72,7 +72,7 @@ public class E1ControllerTest {
     void spawnAndGetTest() throws Exception {
 
         MvcResult result = mockMvc.perform(
-                        post("/api/v1/explorationDrones/spawn")
+                        post("/api/v1/explorationDrones")
                                 .accept(MediaType.APPLICATION_JSON)
                 )
                 .andDo(print())
@@ -111,7 +111,7 @@ public class E1ControllerTest {
 
         for (int i = 0; i < size; i++) {
             mockMvc.perform(
-                            post("/api/v1/explorationDrones/spawn")
+                            post("/api/v1/explorationDrones")
                                     .accept(MediaType.APPLICATION_JSON)
                     )
                     .andDo(print())
@@ -138,7 +138,7 @@ public class E1ControllerTest {
     void spawnDeleteGetTest() throws Exception {
 
         MvcResult result = mockMvc.perform(
-                        post("/api/v1/explorationDrones/spawn")
+                        post("/api/v1/explorationDrones")
                                 .accept(MediaType.APPLICATION_JSON)
                 )
                 .andDo(print())
@@ -188,7 +188,7 @@ public class E1ControllerTest {
     void postCommandTest() throws Exception {
 
         MvcResult result = mockMvc.perform(
-                        post("/api/v1/explorationDrones/spawn")
+                        post("/api/v1/explorationDrones")
                                 .accept(MediaType.APPLICATION_JSON)
                 )
                 .andDo(print())
@@ -246,7 +246,7 @@ public class E1ControllerTest {
     void postGetCommandHistoryTest() throws Exception {
 
         MvcResult result = mockMvc.perform(
-                        post("/api/v1/explorationDrones/spawn")
+                        post("/api/v1/explorationDrones")
                                 .accept(MediaType.APPLICATION_JSON)
                 )
                 .andDo(print())
@@ -305,7 +305,7 @@ public class E1ControllerTest {
     void clearCommandHistoryTest() throws Exception {
 
         MvcResult result = mockMvc.perform(
-                        post("/api/v1/explorationDrones/spawn")
+                        post("/api/v1/explorationDrones")
                                 .accept(MediaType.APPLICATION_JSON)
                 )
                 .andDo(print())

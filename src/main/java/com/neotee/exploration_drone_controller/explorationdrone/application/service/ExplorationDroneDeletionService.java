@@ -13,7 +13,7 @@ public class ExplorationDroneDeletionService implements DroneDeletionService {
     private final ExplorationDroneRepository explorationDroneRepository;
 
     @Override
-    public void deleteByPlanet(Planet planet) {
-        explorationDroneRepository.deleteByPlanet(planet);
+    public void deleteAll() {
+        explorationDroneRepository.deleteAll();
     }
 }

@@ -4,7 +4,6 @@ import com.neotee.exploration_drone_controller.core.AggregateRoot;
 import com.neotee.exploration_drone_controller.domainprimitives.*;
 import com.neotee.exploration_drone_controller.exceptions.ExplorationDroneControlException;
 import jakarta.persistence.*;
-
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -177,6 +176,7 @@ public class Planet extends AggregateRoot<PlanetId> {
         throw new ExplorationDroneControlException("Cannot determine direction to target planet");
     }
 
+    @PreRemove
     public void removeNeighbours() {
         this.north = null;
         this.south = null;
