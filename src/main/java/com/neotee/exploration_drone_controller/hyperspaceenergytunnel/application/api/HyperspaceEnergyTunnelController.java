@@ -68,7 +68,7 @@ public class HyperspaceEnergyTunnelController {
     @Operation(summary = "Delete all hyperspace energy tunnels")
     @DeleteMapping
     public ResponseEntity<Void> deleteAll() {
-        tunnelService.deleteAll();
+        tunnelService.resetAll();
         return ResponseEntity.noContent().build();
     }
 }

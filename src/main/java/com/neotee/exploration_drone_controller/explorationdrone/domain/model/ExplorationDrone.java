@@ -9,6 +9,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import net.datafaker.Faker;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +26,15 @@ import static com.neotee.exploration_drone_controller.domainprimitives.Transport
 
 public class ExplorationDrone extends AggregateRoot<ExplorationDroneId> {
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(
+            name = "planet_id",
+            nullable = false,
+            foreignKey = @ForeignKey(
+                    foreignKeyDefinition =
+                            "FOREIGN KEY (planet_id) REFERENCES planet(id) ON DELETE CASCADE"
+            )
+    )
     private Planet planet;
 
     @Getter
@@ -42,6 +52,7 @@ public class ExplorationDrone extends AggregateRoot<ExplorationDroneId> {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private List<Command> commandHistory;
 
     private ExplorationDrone(Planet planet, ExplorationDroneId id) {

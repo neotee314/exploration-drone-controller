@@ -7,6 +7,7 @@ import com.neotee.exploration_drone_controller.exceptions.ExplorationDroneContro
 import com.neotee.exploration_drone_controller.certification.PlanetExamining;
 import com.neotee.exploration_drone_controller.domainprimitives.Command;
 import com.neotee.exploration_drone_controller.helper.TestHelper;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,8 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
+@Slf4j
 @SpringBootTest(classes = ExplorationDroneControllerApplication.class)
 @Import(TestContainersConfiguration.class)
 public class E2NewCommandTests {
@@ -26,6 +29,7 @@ public class E2NewCommandTests {
     private PlanetExamining planetExamining;
 
     private TestHelper testHelper = new TestHelper();
+
 
     @BeforeEach
     public void setUp() {
@@ -81,6 +85,8 @@ public class E2NewCommandTests {
                 explorationDroneControl.executeCommand(
                         Command.fromCommandString("[gohome," + explorationDroneId.toString() + "]"));
             } catch (ExplorationDroneControlException e) {
+
+                log.info("GoHome {} failed: {}", i + 1, e.getMessage());
             }
         }
 

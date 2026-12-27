@@ -83,6 +83,7 @@ public class MyFantasticExplorationDroneControl implements ExplorationDroneContr
 
     @Override
     public UUID resetAll() {
+        explorationDroneApplicationService.resetAll();
         return planetService.resetAll().getId().getId();
     }
 }

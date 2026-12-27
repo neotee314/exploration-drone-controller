@@ -1,11 +1,14 @@
 package com.neotee.exploration_drone_controller.domainprimitives;
 
 import com.neotee.exploration_drone_controller.exceptions.ExplorationDroneControlException;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.FetchType;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +24,8 @@ import java.util.List;
 public class CompassPointPath {
 
     @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private List<CompassPoint> path = new ArrayList<>();
 
     private CompassPointPath(List<CompassPoint> path) {

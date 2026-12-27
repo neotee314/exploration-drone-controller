@@ -93,4 +93,8 @@ public class ExplorationDroneApplicationService {
         explorationDroneRepository.deleteById(id);
     }
 
+    public void resetAll() {
+        explorationDroneRepository.deleteAll();
+    }
+
 }

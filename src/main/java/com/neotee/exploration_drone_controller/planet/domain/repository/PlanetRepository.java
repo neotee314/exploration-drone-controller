@@ -13,12 +13,12 @@ import java.util.UUID;
 @Repository
 public interface PlanetRepository extends CrudRepository<Planet, PlanetId> {
 
-    @Override
     List<Planet> findAll();
 
-    void deleteByPlanetTypeNot(PlanetType planetType);
 
     Optional<Planet> findByPlanetType(PlanetType planetType);
 
     Optional<Planet> findFirstByPlanetType(PlanetType planetType);
+
+    void deleteAllByPlanetTypeNot(PlanetType planetType);
 }

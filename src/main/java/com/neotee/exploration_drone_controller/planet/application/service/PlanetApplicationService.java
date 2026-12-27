@@ -27,8 +27,6 @@ public class PlanetApplicationService implements PlanetFinderInterface, SpaceSta
 
     private final PlanetRepository planetRepository;
     private final NeighbourSearchService neighbourSearchService;
-    private final DroneDeletionService droneDeletionService;
-    private final HyperspaceEnergyTunnelDeletionServiceInterface hyperspaceEnergyTunnelDeletionService;
 
     public Planet createPlanet() {
         var planet = Planet.create();
@@ -72,30 +70,17 @@ public class PlanetApplicationService implements PlanetFinderInterface, SpaceSta
     @Transactional
     public Planet resetAll() {
 
-        var planets = planetRepository.findAll();
+        var spaceStation = planetRepository.findFirstByPlanetType(SPACE_STATION);
 
-        var foundSpaceStation = planets.stream()
-                .filter(p -> p.getPlanetType() == SPACE_STATION)
-                .findFirst()
-                .orElse(null);
-
-        hyperspaceEnergyTunnelDeletionService.deleteAll();
-        droneDeletionService.deleteAll();
-
-        if (foundSpaceStation != null) {
-            planetRepository.deleteAll(
-                    planets.stream()
-                            .filter(p -> p.getPlanetType() != SPACE_STATION)
-                            .toList()
-            );
-
-            return foundSpaceStation;
+        if (spaceStation.isEmpty()) {
+            planetRepository.deleteAll();
+            return planetRepository.save(SpaceStation.create());
         }
 
-        planetRepository.deleteAll();
-
-        var spaceStation = SpaceStation.create();
-        return planetRepository.save(spaceStation);
+        var foundSpaceStation = spaceStation.get();
+        foundSpaceStation.removeNeighbours();
+        planetRepository.deleteAllByPlanetTypeNot(SPACE_STATION);
+        return foundSpaceStation;
     }
 
     public void addToUranium(PlanetId planetId, Uranium uranium) {

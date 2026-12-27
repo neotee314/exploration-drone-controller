@@ -176,7 +176,7 @@ public class Planet extends AggregateRoot<PlanetId> {
         throw new ExplorationDroneControlException("Cannot determine direction to target planet");
     }
 
-    @PreRemove
+
     public void removeNeighbours() {
         this.north = null;
         this.south = null;

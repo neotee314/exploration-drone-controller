@@ -17,6 +17,7 @@ public class MyFantasticPlanetExamining implements PlanetExamining {
     private final PlanetApplicationService planetApplicationService;
 
 
+
     @Override
     public void neighboursDetected(UUID planetId, UUID northNeighbourOrNull, UUID eastNeighbourOrNull, UUID southNeighbourOrNull, UUID westNeighbourOrNull) {
 

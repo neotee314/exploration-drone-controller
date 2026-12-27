@@ -53,6 +53,13 @@ public class ExplorationDroneController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Delete a all exploration drones")
+    @DeleteMapping
+    public ResponseEntity<Void> resetAllDrones() {
+        explorationDroneApplicationService.resetAll();
+        return ResponseEntity.noContent().build();
+    }
+
     @Operation(summary = "Give a specific exploration drone a command")
     @PostMapping("/{droneId}/commands")
     public ResponseEntity<ExplorationDroneResponseDTO> sendCommand(@PathVariable UUID droneId, @Valid @RequestBody CommandRequestDto request) {

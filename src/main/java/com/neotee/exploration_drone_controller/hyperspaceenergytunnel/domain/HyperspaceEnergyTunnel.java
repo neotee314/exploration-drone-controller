@@ -17,12 +17,27 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class HyperspaceEnergyTunnel extends AggregateRoot<HyperspaceEnergyTunnelId> {
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "entry_planet_id",
+            nullable = false,
+            foreignKey = @ForeignKey(
+                    foreignKeyDefinition =
+                            "FOREIGN KEY (entry_planet_id) REFERENCES planet(id) ON DELETE CASCADE"
+            )
+    )
     protected Planet entryPlanet;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "exit_planet_id",
+            nullable = false,
+            foreignKey = @ForeignKey(
+                    foreignKeyDefinition =
+                            "FOREIGN KEY (exit_planet_id) REFERENCES planet(id) ON DELETE CASCADE"
+            )
+    )
     protected Planet exitPlanet;
-
     @Enumerated(EnumType.STRING)
     private TunnelState tunnelState;
 

@@ -28,4 +28,5 @@ public class SpaceStation extends Planet {
         return new SpaceStation(PlanetId.newId());
     }
 
+
 }

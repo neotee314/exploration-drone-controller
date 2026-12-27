@@ -5,7 +5,6 @@ import com.neotee.exploration_drone_controller.domainprimitives.PlanetId;
 import com.neotee.exploration_drone_controller.exceptions.DomainValidationException;
 import com.neotee.exploration_drone_controller.hyperspaceenergytunnel.domain.HyperspaceEnergyTunnel;
 import com.neotee.exploration_drone_controller.hyperspaceenergytunnel.domain.HyperspaceEnergyTunnelRepository;
-import com.neotee.exploration_drone_controller.planet.domain.model.Planet;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class HyperspaceEnergyTunnelApplicationService {
                 .orElseThrow(() -> new DomainValidationException("Tunnel", "Tunnel does not exist"));
     }
 
-    public void deleteAll() {
+    public void resetAll() {
         tunnelRepository.deleteAll();
     }
 }
