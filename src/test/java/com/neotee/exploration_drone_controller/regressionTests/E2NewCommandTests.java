@@ -19,7 +19,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 
-@Slf4j
 @SpringBootTest(classes = ExplorationDroneControllerApplication.class)
 @Import(TestContainersConfiguration.class)
 public class E2NewCommandTests {
@@ -84,9 +83,7 @@ public class E2NewCommandTests {
             try {
                 explorationDroneControl.executeCommand(
                         Command.fromCommandString("[gohome," + explorationDroneId.toString() + "]"));
-            } catch (ExplorationDroneControlException e) {
-
-                log.info("GoHome {} failed: {}", i + 1, e.getMessage());
+            } catch (ExplorationDroneControlException _) {
             }
         }
 
