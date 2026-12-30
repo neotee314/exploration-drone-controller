@@ -98,12 +98,6 @@ public class E2NewCommandTests {
         // given
         UUID explorationDroneId = testHelper.performSpawn(explorationDroneControl);
 
-
-        UUID hyperspaceEnergyTunnelId1 = explorationDroneControl.installHyperspaceEnergyTunnel(
-                testHelper.getPlanetId(1), testHelper.getPlanetId(11));
-        UUID hyperspaceEnergyTunnelId2 = explorationDroneControl.installHyperspaceEnergyTunnel(
-                testHelper.getPlanetId(11), testHelper.getPlanetId(0));
-
         // when
         explorationDroneControl.executeCommand(
                 Command.fromCommandString("[north," + explorationDroneId.toString() + "]"));
