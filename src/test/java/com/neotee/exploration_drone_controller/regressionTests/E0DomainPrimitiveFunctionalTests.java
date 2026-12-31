@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.context.WebApplicationContext;
 import thkoeln.st.springtestlib.relation.GenericAggregateTests;
 import thkoeln.st.springtestlib.validation.*;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 @SpringBootTest(classes = ExplorationDroneControllerApplication.class)
-@Import(TestContainersConfiguration.class)
+@ActiveProfiles("test")
 
 
 public class E0DomainPrimitiveFunctionalTests {

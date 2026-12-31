@@ -7,12 +7,13 @@ import com.neotee.exploration_drone_controller.exceptions.ExplorationDroneContro
 import com.neotee.exploration_drone_controller.certification.PlanetExamining;
 import com.neotee.exploration_drone_controller.domainprimitives.Command;
 import com.neotee.exploration_drone_controller.helper.TestHelper;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.UUID;
 
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 @SpringBootTest(classes = ExplorationDroneControllerApplication.class)
-@Import(TestContainersConfiguration.class)
+@ActiveProfiles("test")
 public class E2NewCommandTests {
     @Autowired
     private ExplorationDroneControl explorationDroneControl;
@@ -68,21 +69,18 @@ public class E2NewCommandTests {
     public void testExploreAndGoHome() {
         // given
         UUID explorationDroneId = testHelper.performSpawn(explorationDroneControl);
-        explorationDroneControl.executeCommand(
-                Command.fromCommandString("[explore," + explorationDroneId.toString() + "]"));
+        explorationDroneControl.executeCommand(Command.fromCommandString("[explore," + explorationDroneId.toString() + "]"));
         UUID planetId = explorationDroneControl.getExplorationDronePlanet(explorationDroneId);
         assertNotEquals("space station", explorationDroneControl.getPlanetType(planetId));
 
         // when --- four more explorations, and five times go home ...
         for (int i = 0; i < 4; i++) {
-            explorationDroneControl.executeCommand(
-                    Command.fromCommandString("[explore," + explorationDroneId.toString() + "]"));
+            explorationDroneControl.executeCommand(Command.fromCommandString("[explore," + explorationDroneId.toString() + "]"));
         }
         for (int i = 0; i < 5; i++) {
             // wrap in ExplorationDroneControlException, in case exploration drone arrives "early" at space station
             try {
-                explorationDroneControl.executeCommand(
-                        Command.fromCommandString("[gohome," + explorationDroneId.toString() + "]"));
+                explorationDroneControl.executeCommand(Command.fromCommandString("[gohome," + explorationDroneId.toString() + "]"));
             } catch (ExplorationDroneControlException _) {
             }
         }
@@ -98,19 +96,25 @@ public class E2NewCommandTests {
         // given
         UUID explorationDroneId = testHelper.performSpawn(explorationDroneControl);
 
-        // when
-        explorationDroneControl.executeCommand(
-                Command.fromCommandString("[north," + explorationDroneId.toString() + "]"));
+        UUID spaceStationId = explorationDroneControl.getExplorationDronePlanet(explorationDroneId);
 
-        explorationDroneControl.executeCommand(
-                Command.fromCommandString("[transport," + explorationDroneId.toString() + "]"));
-        explorationDroneControl.executeCommand(
-                Command.fromCommandString("[transport," + explorationDroneId.toString() + "]"));
+        // when
+        explorationDroneControl.executeCommand(Command.fromCommandString("[north," + explorationDroneId.toString() + "]"));
+
+        UUID entryPlanetId = explorationDroneControl.getExplorationDronePlanet(explorationDroneId);
+        UUID exitPlanetId = testHelper.getPlanetId(10);
+        explorationDroneControl.installHyperspaceEnergyTunnel(entryPlanetId, exitPlanetId);
+        explorationDroneControl.installHyperspaceEnergyTunnel(exitPlanetId, spaceStationId);
+
+        explorationDroneControl.executeCommand(Command.fromCommandString("[transport," + explorationDroneId.toString() + "]"));
+        explorationDroneControl.executeCommand(Command.fromCommandString("[transport," + explorationDroneId.toString() + "]"));
+
 
         // then
         UUID planetId = explorationDroneControl.getExplorationDronePlanet(explorationDroneId);
         String type = explorationDroneControl.getPlanetType(planetId);
         assertEquals("SPACE_STATION", type);
+        assertEquals(planetId, spaceStationId);
     }
 
     @Test

@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.lang.reflect.Method;
 import java.util.UUID;
@@ -17,9 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 @SpringBootTest(classes = ExplorationDroneControllerApplication.class)
-@Import(TestContainersConfiguration.class)
-
-
+@ActiveProfiles("test")
 public class E0DomainPrimitiveRulesTests {
     private Command command;
     private CompassPointPath compassPointPath;

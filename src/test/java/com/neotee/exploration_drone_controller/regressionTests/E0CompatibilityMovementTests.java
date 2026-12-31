@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +20,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = ExplorationDroneControllerApplication.class)
-@Import(TestContainersConfiguration.class)
+@ActiveProfiles("test")
 public class E0CompatibilityMovementTests {
     @Autowired
     private ExplorationDroneControl explorationDroneControl;

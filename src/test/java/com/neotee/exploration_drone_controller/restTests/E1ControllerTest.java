@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestContainersConfiguration.class)
+@ActiveProfiles(value = "test")
 public class E1ControllerTest {
 
     private UUID originId;

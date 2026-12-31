@@ -24,23 +24,15 @@ public class ExplorationDroneApplicationService {
     public ExplorationDrone sendCommand(Command command) {
 
         var droneId = ExplorationDroneId.of(command.getDroneId());
-
-        if (command.isSpawn()) {
-            return spawnService.spawnById(droneId);
-        }
-
+        if (command.isSpawn()) return spawnService.spawnById(droneId);
         var drone = findById(droneId);
-
         var handler = commandHandlers.stream()
                 .filter(h -> h.supports(command))
                 .findFirst()
-                .orElseThrow(() ->
-                        new ExplorationDroneControlException("Unsupported command: " + command.getCommandString()));
+                .orElseThrow(() -> new ExplorationDroneControlException("Unsupported command: " + command.getCommandString()));
 
         handler.execute(drone, command);
-
         drone.addCommand(command);
-
         return explorationDroneRepository.save(drone);
     }
 
