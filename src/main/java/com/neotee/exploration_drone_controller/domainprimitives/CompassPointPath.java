@@ -67,7 +67,7 @@ public class CompassPointPath {
         if (path.isEmpty()) {
             throw new ExplorationDroneControlException("Path is empty — no movement to go back to");
         }
-        return path.get(path.size() - 1).oppositeDirection();
+        return path.getLast().oppositeDirection();
     }
 
     /**
@@ -81,7 +81,7 @@ public class CompassPointPath {
             throw new ExplorationDroneControlException("Cannot backtrack — path is already empty");
         }
         List<CompassPoint> newPath = new ArrayList<>(this.path);
-        newPath.remove(newPath.size() - 1);
+        newPath.removeLast();
         return new CompassPointPath(newPath);
     }
 
